@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "installCommand": "npm install --prefix server && npx --prefix server prisma generate && npm install --prefix client",
+  "buildCommand": "cd client && npm run build",
+  "outputDirectory": "client/dist",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "server/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
