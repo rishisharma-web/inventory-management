@@ -188,7 +188,7 @@ export default function Inventory() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
+      <div className="overflow-visible rounded-xl bg-white shadow-sm">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-gray-50 text-left">
@@ -239,7 +239,7 @@ export default function Inventory() {
                         {actionMenu === row.id && (
                           <>
                             <div className="fixed inset-0 z-10" onClick={() => setActionMenu(null)} />
-                            <div className="absolute right-0 z-20 mt-1 w-44 rounded-lg border bg-white py-1 shadow-lg">
+                            <div className="absolute right-0 z-20 bottom-full mb-1 w-44 rounded-lg border bg-white py-1 shadow-lg">
                               <button onClick={() => openStockDrawer("inward", { itemId: row.itemId, warehouseId: row.warehouseId })} className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-100">Stock Inward</button>
                               <button onClick={() => openStockDrawer("outward", { itemId: row.itemId, warehouseId: row.warehouseId })} className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-100">Stock Outward</button>
                               <button onClick={() => openStockDrawer("transfer", { itemId: row.itemId, warehouseId: row.warehouseId })} className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-100">Transfer Stock</button>
