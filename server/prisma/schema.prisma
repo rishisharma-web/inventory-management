@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  VIEWER
+}
+
+enum TransactionType {
+  INWARD
+  OUTWARD
+  TRANSFER
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  name               String
+  email              String    @unique
+  passwordHash       String
+  role               Role      @default(VIEWER)
+  isRoot             Boolean   @default(false)
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  transactions StockTransaction[] @relation("PerformedBy")
+
+  @@map("users")
+}
+
+model Warehouse {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  location  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inventory        Inventory[]
+  fromTransactions StockTransaction[] @relation("FromWarehouse")
+  toTransactions   StockTransaction[] @relation("ToWarehouse")
+
+  @@map("warehouses")
+}
+
+model Item {
+  id        Int      @id @default(autoincrement())
+  itemCode  String   @unique
+  name      String
+  category  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inventory    Inventory[]
+  transactions StockTransaction[]
+
+  @@map("items")
+}
+
+model Inventory {
+  id          Int      @id @default(autoincrement())
+  itemId      Int
+  warehouseId Int
+  quantity    Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  item      Item      @relation(fields: [itemId], references: [id])
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id])
+
+  @@unique([itemId, warehouseId])
+  @@map("inventory")
+}
+
+model StockTransaction {
+  id              Int             @id @default(autoincrement())
+  itemId          Int
+  type            TransactionType
+  quantity        Int
+  fromWarehouseId Int?
+  toWarehouseId   Int?
+  performedBy     Int
+  remarks         String?
+  createdAt       DateTime        @default(now())
+
+  item          Item       @relation(fields: [itemId], references: [id])
+  fromWarehouse Warehouse? @relation("FromWarehouse", fields: [fromWarehouseId], references: [id])
+  toWarehouse   Warehouse? @relation("ToWarehouse", fields: [toWarehouseId], references: [id])
+  performer     User       @relation("PerformedBy", fields: [performedBy], references: [id])
+
+  @@map("stock_transactions")
+}
