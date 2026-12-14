@@ -56,15 +56,17 @@ export default function Dashboard() {
         <div className="rounded-xl bg-white p-5 shadow-sm">
           <h2 className="mb-4 text-lg font-semibold">Warehouse Stock</h2>
           {data.warehouseTotals.length > 0 ? (
-            <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={data.warehouseTotals}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="totalUnits" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div style={{ height: Math.max(250, data.warehouseTotals.length * 40), overflowY: data.warehouseTotals.length > 6 ? "auto" : "hidden", maxHeight: 350 }}>
+              <ResponsiveContainer width="100%" height={Math.max(250, data.warehouseTotals.length * 40)}>
+                <BarChart data={data.warehouseTotals} layout="vertical" margin={{ left: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis type="number" />
+                  <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 12 }} />
+                  <Tooltip />
+                  <Bar dataKey="totalUnits" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={24} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           ) : (
             <p className="text-sm text-gray-500">No warehouse data</p>
           )}
